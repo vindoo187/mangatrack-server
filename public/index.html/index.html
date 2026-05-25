@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Yomeru — Manga lesen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #E03030;
+    --red2: #FF4444;
+    --dark: #0D0D0D;
+    --dark2: #161616;
+    --dark3: #1F1F1F;
+    --dark4: #2A2A2A;
+    --gray: #888;
+    --gray2: #555;
+    --white: #F5F5F0;
+    --white2: #DDDDD8;
+  }
+
+  html, body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* ===== HOME SCREEN ===== */
+  #home {
+    background: var(--dark);
+  }
+
+  .home-header {
+    padding: 3rem 1.5rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-kanji {
+    width: 38px;
+    height: 38px;
+    background: var(--red);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .logo-name {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--white);
+  }
+
+  .logo-name span { color: var(--red); }
+
+  .favs-btn {
+    background: var(--dark3);
+    border: 1px solid var(--dark4);
+    border-radius: 10px;
+    padding: 8px 14px;
+    color: var(--white2);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .favs-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .search-area {
+    padding: 1.5rem 1.5rem 1rem;
+  }
+
+  .search-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 12px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .search-input {
+    flex: 1;
+    background: var(--dark2);
+    border: 1px solid var(--dark4);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--white);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .search-input::placeholder { color: var(--gray2); }
+  .search-input:focus { border-color: var(--red); }
+
+  .search-go {
+    background: var(--red);
+    border: none;
+    border-radius: 12px;
+    padding: 14px 20px;
+    color: white;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    transition: opacity 0.2s;
+  }
+  .search-go:hover { opacity: 0.85; }
+  .search-go:active { opacity: 0.7; transform: scale(0.98); }
+
+  .quick-chips {
+    display: flex;
+    gap: 8px;
+    padding: 0 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+  }
+
+  .chip {
+    background: var(--dark2);
+    border: 1px solid var(--dark4);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--red); color: var(--red2); }
+
+  .divider {
+    height: 1px;
+    background: var(--dark3);
+    margin: 1.25rem 1.5rem;
+  }
+
+  .section-title {
+    padding: 0 1.5rem;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 1rem;
+  }
+
+  /* Notification */
+  .notif {
+    margin: 0 1.5rem 1rem;
+    background: var(--dark2);
+    border: 1px solid var(--dark4);
+    border-left: 3px solid var(--red);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .notif:hover { background: var(--dark3); }
+
+  .notif-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .notif-text { flex: 1; font-size: 13px; color: var(--white2); line-height: 1.4; }
+  .notif-text strong { color: var(--white); font-weight: 500; }
+  .notif-arrow { color: var(--gray); font-size: 16px; }
+
+  /* Manga grid */
+  .manga-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 0 1.5rem 2rem;
+  }
+
+  .manga-card {
+    background: var(--dark2);
+    border: 1px solid var(--dark4);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .manga-card:hover { border-color: var(--red); transform: translateY(-2px); }
+  .manga-card:active { transform: scale(0.97); }
+
+  .manga-cover {
+    aspect-ratio: 2/3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 24px;
+    font-weight: 700;
+    position: relative;
+  }
+
+  .new-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: var(--red);
+    color: white;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
+  .manga-info {
+    padding: 8px 10px;
+    border-top: 1px solid var(--dark4);
+  }
+
+  .manga-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .manga-ch {
+    font-size: 11px;
+    color: var(--gray);
+  }
+
+  /* ===== SEARCH RESULT SCREEN ===== */
+  #result {
+    background: var(--dark);
+  }
+
+  .result-header {
+    padding: 3rem 1.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    background: var(--dark3);
+    border: 1px solid var(--dark4);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--white);
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .back-btn:hover { background: var(--dark4); }
+
+  .result-title-area { flex: 1; }
+  .result-title-area h2 { font-size: 18px; font-weight: 500; }
+  .result-title-area p { font-size: 13px; color: var(--gray); margin-top: 2px; }
+
+  .result-card {
+    margin: 0 1.5rem 1rem;
+    background: var(--dark2);
+    border: 1px solid var(--dark4);
+    border-radius: 16px;
+    padding: 1.25rem;
+  }
+
+  .result-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .result-cover-thumb {
+    width: 60px;
+    height: 84px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .result-meta h3 { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+  .result-meta p { font-size: 13px; color: var(--gray); margin-bottom: 6px; }
+
+  .result-tag {
+    display: inline-block;
+    background: rgba(224, 48, 48, 0.15);
+    color: var(--red2);
+    border: 1px solid rgba(224, 48, 48, 0.3);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .result-source {
+    font-size: 12px;
+    color: var(--gray2);
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--dark4);
+  }
+
+  .result-source span { color: var(--gray); }
+
+  .result-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-read {
+    flex: 1;
+    background: var(--red);
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    color: white;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.2s;
+  }
+  .btn-read:hover { opacity: 0.85; }
+  .btn-read:active { opacity: 0.7; }
+
+  .btn-fav {
+    background: var(--dark3);
+    border: 1px solid var(--dark4);
+    border-radius: 10px;
+    padding: 13px 18px;
+    color: var(--white2);
+    font-size: 15px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-fav:hover { border-color: var(--red); color: var(--red); }
+  .btn-fav.saved { border-color: #1D9E75; color: #1D9E75; }
+
+  .loading-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: var(--gray);
+  }
+
+  .loading-spinner {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--dark4);
+    border-top-color: var(--red);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== READER SCREEN ===== */
+  #reader {
+    background: #000;
+  }
+
+  .reader-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: rgba(0,0,0,0.9);
+    backdrop-filter: blur(10px);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #222;
+    transition: transform 0.3s;
+  }
+
+  .reader-header.hidden { transform: translateY(-100%); }
+
+  .reader-title { flex: 1; font-size: 14px; font-weight: 500; }
+  .reader-pages { font-size: 13px; color: var(--gray); }
+
+  .pages-container {
+    padding-top: 60px;
+    overflow-y: auto;
+    height: 100vh;
+  }
+
+  .manga-page {
+    display: block;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    border-bottom: 2px solid #111;
+  }
+
+  .reader-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0,0,0,0.9);
+    backdrop-filter: blur(10px);
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #222;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.3s;
+  }
+
+  .reader-footer.hidden { transform: translateY(100%); }
+
+  .page-nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-btn {
+    background: var(--dark3);
+    border: 1px solid var(--dark4);
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: var(--white);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+  }
+  .nav-btn:hover { background: var(--dark4); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .page-indicator {
+    font-size: 14px;
+    color: var(--gray);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* ===== FAVS SCREEN ===== */
+  #favs {
+    background: var(--dark);
+  }
+
+  .fav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 1.5rem;
+    border-bottom: 1px solid var(--dark3);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .fav-item:hover { background: var(--dark2); }
+  .fav-item:active { background: var(--dark3); }
+
+  .fav-thumb {
+    width: 44px;
+    height: 62px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .fav-meta { flex: 1; }
+  .fav-name { font-size: 15px; font-weight: 500; margin-bottom: 3px; }
+  .fav-sub { font-size: 12px; color: var(--gray); }
+
+  .fav-new-badge {
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .empty-favs {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--gray);
+  }
+
+  .empty-icon {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 48px;
+    margin-bottom: 1rem;
+    opacity: 0.3;
+  }
+
+  .empty-text { font-size: 14px; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="home">
+  <div class="home-header">
+    <div class="logo">
+      <div class="logo-kanji">読</div>
+      <div class="logo-name">Yome<span>ru</span></div>
+    </div>
+    <button class="favs-btn" onclick="showFavs()">★ Favoriten</button>
+  </div>
+
+  <div class="search-area">
+    <div class="search-label">Was möchtest du lesen?</div>
+    <div class="search-row">
+      <input class="search-input" id="searchInput" placeholder='z.B. "One Piece 1181"' autocomplete="off" />
+      <button class="search-go" onclick="doSearch()">Holen →</button>
+    </div>
+  </div>
+
+  <div class="quick-chips">
+    <div class="chip" onclick="quickSearch('One Piece 1181')">One Piece neu</div>
+    <div class="chip" onclick="quickSearch('One Piece 1145')">OP 1145</div>
+    <div class="chip" onclick="quickSearch('One Piece 1000')">OP 1000</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="notif" onclick="loadChapter(1181, 12)">
+    <div class="notif-dot"></div>
+    <div class="notif-text"><strong>One Piece 1181</strong> — "Götter und Teufel" ist jetzt verfügbar</div>
+    <div class="notif-arrow">›</div>
+  </div>
+
+  <div class="section-title">Zuletzt gelesen</div>
+
+  <div class="manga-grid">
+    <div class="manga-card" onclick="loadChapter(1181, 12)">
+      <div class="manga-cover" style="background:#1a0a0a;">
+        <span>OP</span>
+        <div class="new-badge">NEU</div>
+      </div>
+      <div class="manga-info">
+        <div class="manga-title">One Piece</div>
+        <div class="manga-ch">Ch. 1181</div>
+      </div>
+    </div>
+    <div class="manga-card" onclick="loadChapter(1145, 16)">
+      <div class="manga-cover" style="background:#0a0a1a;">
+        <span>OP</span>
+      </div>
+      <div class="manga-info">
+        <div class="manga-title">One Piece</div>
+        <div class="manga-ch">Ch. 1145</div>
+      </div>
+    </div>
+    <div class="manga-card" onclick="loadChapter(1000, 15)">
+      <div class="manga-cover" style="background:#0a1a0a;">
+        <span>OP</span>
+      </div>
+      <div class="manga-info">
+        <div class="manga-title">One Piece</div>
+        <div class="manga-ch">Ch. 1000</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="screen" id="result">
+  <div class="result-header">
+    <div class="back-btn" onclick="showHome()">←</div>
+    <div class="result-title-area">
+      <h2 id="resultTitle">One Piece</h2>
+      <p id="resultSub">Gefunden auf onepiece.tube</p>
+    </div>
+  </div>
+
+  <div id="resultLoading" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>Suche nach deinem Manga...</p>
+  </div>
+
+  <div id="resultContent" style="display:none;">
+    <div class="result-card">
+      <div class="result-row">
+        <div class="result-cover-thumb" id="resultThumb" style="background:#1a0a0a;">OP</div>
+        <div class="result-meta">
+          <h3 id="resultName">One Piece</h3>
+          <p id="resultChapter">Chapter 1181</p>
+          <span class="result-tag" id="resultTag">Neu erschienen</span>
+        </div>
+      </div>
+      <div class="result-source">
+        Quelle: <span>onepiece.tube</span> · Deutsch · <span id="resultPages">12 Seiten</span>
+      </div>
+      <div class="result-actions">
+        <button class="btn-read" id="readBtn" onclick="startReading()">Jetzt lesen</button>
+        <button class="btn-fav" id="favBtn" onclick="toggleFav()">♡ Merken</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- READER SCREEN -->
+<div class="screen" id="reader">
+  <div class="reader-header" id="readerHeader">
+    <div class="back-btn" onclick="showHome()">←</div>
+    <div class="reader-title" id="readerTitle">One Piece — Chapter 1181</div>
+    <div class="reader-pages" id="readerPages">1 / 12</div>
+  </div>
+
+  <div class="pages-container" id="pagesContainer">
+    <!-- pages injected here -->
+  </div>
+
+  <div class="reader-footer" id="readerFooter">
+    <div class="page-nav">
+      <button class="nav-btn" id="prevBtn" onclick="prevPage()" disabled>← Zurück</button>
+      <span class="page-indicator" id="pageIndicator">1 / 12</span>
+      <button class="nav-btn" id="nextBtn" onclick="nextPage()">Weiter →</button>
+    </div>
+    <button class="favs-btn" onclick="toggleFav()">♡</button>
+  </div>
+</div>
+
+<!-- FAVS SCREEN -->
+<div class="screen" id="favs">
+  <div class="result-header">
+    <div class="back-btn" onclick="showHome()">←</div>
+    <div class="result-title-area">
+      <h2>Meine Favoriten</h2>
+      <p id="favCount">0 gespeichert</p>
+    </div>
+  </div>
+  <div id="favsList"></div>
+</div>
+
+<script>
+// ===== STATE =====
+let currentChapter = 1181;
+let currentPages = 12;
+let currentPage = 1;
+let favorites = JSON.parse(localStorage.getItem('yomeru_favs') || '[]');
+let allPages = [];
+let headerVisible = true;
+let lastScrollY = 0;
+
+// Chapter data (from our scraper)
+const chapterData = {
+  1181: { title: 'Götter und Teufel', pages: 12, baseId: '1181-1375' },
+  1180: { title: 'Omen', pages: 15, baseId: '1180-1374' },
+  1145: { title: 'Das Feuer im 2. Waldgebiet', pages: 16, baseId: '1145-1339' },
+  1000: { title: 'Strohhut Ruffy', pages: 15, baseId: '1000-1222' },
+};
+
+function getPageUrl(chapterId, baseId, page) {
+  return `https://onepiece.tube/upload/manga/kapitel/${baseId}/${String(page).padStart(2,'0')}.png`;
+}
+
+// ===== NAVIGATION =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showHome() { showScreen('home'); }
+function showFavs() {
+  renderFavs();
+  showScreen('favs');
+}
+
+// ===== SEARCH =====
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  // Parse chapter number from query
+  const match = q.match(/(\d{3,4})/);
+  const chNum = match ? parseInt(match[1]) : 1181;
+  const data = chapterData[chNum];
+  const pages = data ? data.pages : 12;
+  showResult(chNum, pages);
+}
+
+function quickSearch(q) {
+  document.getElementById('searchInput').value = q;
+  doSearch();
+}
+
+function loadChapter(ch, pages) {
+  showResult(ch, pages);
+}
+
+// ===== RESULT =====
+function showResult(chNum, pages) {
+  currentChapter = chNum;
+  currentPages = pages;
+  showScreen('result');
+
+  document.getElementById('resultLoading').style.display = 'block';
+  document.getElementById('resultContent').style.display = 'none';
+
+  const data = chapterData[chNum];
+  const title = data ? data.title : `Chapter ${chNum}`;
+
+  setTimeout(() => {
+    document.getElementById('resultLoading').style.display = 'none';
+    document.getElementById('resultContent').style.display = 'block';
+    document.getElementById('resultTitle').textContent = 'One Piece';
+    document.getElementById('resultSub').textContent = `Chapter ${chNum} gefunden`;
+    document.getElementById('resultName').textContent = 'One Piece';
+    document.getElementById('resultChapter').textContent = `Chapter ${chNum} — ${title}`;
+    document.getElementById('resultPages').textContent = `${pages} Seiten`;
+
+    const isFav = favorites.some(f => f.chapter === chNum);
+    const favBtn = document.getElementById('favBtn');
+    favBtn.textContent = isFav ? '♥ Gespeichert' : '♡ Merken';
+    favBtn.className = isFav ? 'btn-fav saved' : 'btn-fav';
+  }, 800);
+}
+
+// ===== READER =====
+function startReading() {
+  const data = chapterData[currentChapter];
+  if (!data) { alert('Chapter wird geladen...'); return; }
+
+  currentPage = 1;
+  allPages = [];
+  for (let i = 1; i <= currentPages; i++) {
+    allPages.push(getPageUrl(currentChapter, data.baseId, i));
+  }
+
+  document.getElementById('readerTitle').textContent = `One Piece — Ch. ${currentChapter}`;
+  updatePageIndicator();
+
+  const container = document.getElementById('pagesContainer');
+  container.innerHTML = '';
+  allPages.forEach((url, i) => {
+    const img = document.createElement('img');
+    img.className = 'manga-page';
+    img.src = url;
+    img.alt = `Seite ${i+1}`;
+    img.loading = i < 3 ? 'eager' : 'lazy';
+    container.appendChild(img);
+  });
+
+  showScreen('reader');
+
+  // Hide/show header on scroll
+  container.addEventListener('scroll', () => {
+    const scrollY = container.scrollTop;
+    const header = document.getElementById('readerHeader');
+    const footer = document.getElementById('readerFooter');
+    if (scrollY > lastScrollY + 10) {
+      header.classList.add('hidden');
+      footer.classList.add('hidden');
+    } else if (scrollY < lastScrollY - 10) {
+      header.classList.remove('hidden');
+      footer.classList.remove('hidden');
+    }
+    lastScrollY = scrollY;
+
+    // Update current page based on scroll
+    const imgs = container.querySelectorAll('.manga-page');
+    imgs.forEach((img, i) => {
+      const rect = img.getBoundingClientRect();
+      if (rect.top <= window.innerHeight / 2 && rect.bottom >= 0) {
+        currentPage = i + 1;
+        updatePageIndicator();
+      }
+    });
+  });
+}
+
+function updatePageIndicator() {
+  const txt = `${currentPage} / ${currentPages}`;
+  document.getElementById('readerPages').textContent = txt;
+  document.getElementById('pageIndicator').textContent = txt;
+  document.getElementById('prevBtn').disabled = currentPage <= 1;
+  document.getElementById('nextBtn').disabled = currentPage >= currentPages;
+}
+
+function prevPage() {
+  if (currentPage > 1) {
+    currentPage--;
+    scrollToPage(currentPage);
+  }
+}
+
+function nextPage() {
+  if (currentPage < currentPages) {
+    currentPage++;
+    scrollToPage(currentPage);
+  }
+}
+
+function scrollToPage(pageNum) {
+  const container = document.getElementById('pagesContainer');
+  const imgs = container.querySelectorAll('.manga-page');
+  if (imgs[pageNum - 1]) {
+    imgs[pageNum - 1].scrollIntoView({ behavior: 'smooth' });
+  }
+  updatePageIndicator();
+}
+
+// ===== FAVORITES =====
+function toggleFav() {
+  const idx = favorites.findIndex(f => f.chapter === currentChapter);
+  if (idx >= 0) {
+    favorites.splice(idx, 1);
+  } else {
+    const data = chapterData[currentChapter];
+    favorites.push({
+      chapter: currentChapter,
+      title: data ? data.title : `Chapter ${currentChapter}`,
+      pages: currentPages,
+      savedAt: new Date().toISOString()
+    });
+  }
+  localStorage.setItem('yomeru_favs', JSON.stringify(favorites));
+
+  const isFav = favorites.some(f => f.chapter === currentChapter);
+  const favBtn = document.getElementById('favBtn');
+  if (favBtn) {
+    favBtn.textContent = isFav ? '♥ Gespeichert' : '♡ Merken';
+    favBtn.className = isFav ? 'btn-fav saved' : 'btn-fav';
+  }
+}
+
+function renderFavs() {
+  const list = document.getElementById('favsList');
+  const count = document.getElementById('favCount');
+  count.textContent = `${favorites.length} gespeichert`;
+
+  if (favorites.length === 0) {
+    list.innerHTML = `
+      <div class="empty-favs">
+        <div class="empty-icon">漫</div>
+        <div class="empty-text">Noch keine Favoriten.<br>Suche einen Manga und speichere ihn!</div>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = favorites.map(f => `
+    <div class="fav-item" onclick="loadChapter(${f.chapter}, ${f.pages})">
+      <div class="fav-thumb" style="background:#1a0a0a;">OP</div>
+      <div class="fav-meta">
+        <div class="fav-name">One Piece</div>
+        <div class="fav-sub">Chapter ${f.chapter} — ${f.title}</div>
+      </div>
+      <div class="fav-new-badge">Lesen</div>
+    </div>
+  `).join('');
+}
+
+// Enter key on search
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+</script>
+</body>
+</html>
