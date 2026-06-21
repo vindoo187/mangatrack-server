@@ -67,6 +67,26 @@ app.get('/genre', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+app.get('/similar', async (req, res) => {
+  const id = req.query.id;
+  try {
+    const detailR = await axios.get('https://api.mangadex.org/manga/' + id);
+    const tags = detailR.data.data.attributes.tags.slice(0, 3).map(t => t.id);
+    if (!tags.length) return res.json([]);
+    const tagParams = tags.map(t => 'includedTags[]=' + t).join('&');
+    const r = await axios.get('https://api.mangadex.org/manga?' + tagParams + '&order[followedCount]=desc&limit=10&includes[]=cover_art&contentRating[]=safe');
+    const results = r.data.data
+      .filter(m => m.id !== id)
+      .slice(0, 6)
+      .map(m => {
+        const cover = m.relationships.find(rel => rel.type === 'cover_art');
+        const coverUrl = cover ? 'https://uploads.mangadex.org/covers/' + m.id + '/' + cover.attributes.fileName + '.256.jpg' : null;
+        return { id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year };
+      });
+    res.json(results);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 app.get('/chapters', async (req, res) => {
   const mangaId = req.query.id;
   try {
