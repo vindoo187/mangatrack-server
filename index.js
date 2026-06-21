@@ -33,7 +33,8 @@ app.get('/search', async (req, res) => {
     const results = r.data.data.map(m => {
       const cover = m.relationships.find(rel => rel.type === 'cover_art');
       const coverUrl = cover ? 'https://uploads.mangadex.org/covers/' + m.id + '/' + cover.attributes.fileName + '.256.jpg' : null;
-      return { id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year };
+      const tags = m.attributes.tags.map(t => t.attributes.name.en);
+      return { id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year, tags: tags };
     });
     res.json(results);
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -46,8 +47,9 @@ app.get('/details', async (req, res) => {
     const m = r.data.data;
     const cover = m.relationships.find(rel => rel.type === 'cover_art');
     const coverUrl = cover ? 'https://uploads.mangadex.org/covers/' + m.id + '/' + cover.attributes.fileName + '.512.jpg' : null;
-    const desc = m.attributes.description.de || m.attributes.description.en || Object.values(m.attributes.description)[0] || 'Keine Beschreibung verfuegbar.';
-    res.json({ id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year, description: desc });
+    const desc = m.attributes.description.de || m.attributes.description.en || m.attributes.description['pt-br'] || m.attributes.description.fr || 'Keine Beschreibung verfuegbar.';
+    const tags = m.attributes.tags.map(t => t.attributes.name.en);
+    res.json({ id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year, description: desc, tags: tags });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -61,7 +63,8 @@ app.get('/genre', async (req, res) => {
     const results = r.data.data.map(m => {
       const cover = m.relationships.find(rel => rel.type === 'cover_art');
       const coverUrl = cover ? 'https://uploads.mangadex.org/covers/' + m.id + '/' + cover.attributes.fileName + '.256.jpg' : null;
-      return { id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year };
+      const tags = m.attributes.tags.map(t => t.attributes.name.en);
+      return { id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year, tags: tags };
     });
     res.json(results);
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -81,7 +84,8 @@ app.get('/similar', async (req, res) => {
       .map(m => {
         const cover = m.relationships.find(rel => rel.type === 'cover_art');
         const coverUrl = cover ? 'https://uploads.mangadex.org/covers/' + m.id + '/' + cover.attributes.fileName + '.256.jpg' : null;
-        return { id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year };
+        const mTags = m.attributes.tags.map(t => t.attributes.name.en);
+        return { id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year, tags: mTags };
       });
     res.json(results);
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -123,7 +127,8 @@ app.get('/trending', async (req, res) => {
     const results = r.data.data.map(m => {
       const cover = m.relationships.find(rel => rel.type === 'cover_art');
       const coverUrl = cover ? 'https://uploads.mangadex.org/covers/' + m.id + '/' + cover.attributes.fileName + '.256.jpg' : null;
-      return { id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year };
+      const tags = m.attributes.tags.map(t => t.attributes.name.en);
+      return { id: m.id, title: m.attributes.title.en || Object.values(m.attributes.title)[0], cover: coverUrl, status: m.attributes.status, year: m.attributes.year, tags: tags };
     });
     res.json(results);
   } catch (e) { res.status(500).json({ error: e.message }); }
