@@ -123,7 +123,7 @@ app.get('/pages', async (req, res) => {
 
 app.get('/trending', async (req, res) => {
   try {
-    const r = await axios.get('https://api.mangadex.org/manga?order[followedCount]=desc&limit=10&includes[]=cover_art&contentRating[]=safe');
+    const r = await axios.get('https://api.mangadex.org/manga?order[followedCount]=desc&limit=30&includes[]=cover_art&contentRating[]=safe');
     const results = r.data.data.map(m => {
       const cover = m.relationships.find(rel => rel.type === 'cover_art');
       const coverUrl = cover ? 'https://uploads.mangadex.org/covers/' + m.id + '/' + cover.attributes.fileName + '.256.jpg' : null;
